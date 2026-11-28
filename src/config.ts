@@ -12,7 +12,7 @@ export interface GatewayConfig {
   /** Route table with the upstream that serves each service right now. */
   routes: ResolvedRoute[];
   /** Express "trust proxy" setting, so client IPs are right behind a load balancer. */
-  trustProxy: boolean | number;
+  trustProxy: boolean | number | string;
   rateLimit: {windowMs: number; max: number};
   /** Time without an answer from an upstream before the gateway answers 504. */
   upstreamTimeoutMs: number;
@@ -57,12 +57,16 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
   return value;
 }
 
-function parseTrustProxy(value: string | undefined): boolean | number {
+function parseTrustProxy(value: string | undefined): boolean | number | string {
   if (value === undefined || value === '' || value === 'false') {
     return false;
   }
   if (value === 'true') {
     return true;
   }
-  return Number(value);
+  // A plain integer is a hop count ("1" trusts the first proxy). Anything else is an Express
+  // trust-proxy expression such as "loopback", "uniquelocal" or a comma-separated subnet list, and
+  // is passed through untouched; turning it into NaN would silently trust no proxy at all.
+  const hops = Number(value);
+  return Number.isNaN(hops) ? value : hops;
 }
