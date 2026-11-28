@@ -3,6 +3,22 @@ import {loadConfig} from '../src/config.js';
 
 const JWT_SECRET = 'test-secret-with-at-least-32-bytes-long';
 
+describe('loadConfig jwt secret', () => {
+  it('throws when JWT_SECRET is missing', () => {
+    expect(() => loadConfig({})).toThrow(/JWT_SECRET/);
+  });
+
+  it('throws when JWT_SECRET is shorter than 32 bytes', () => {
+    expect(() => loadConfig({JWT_SECRET: 'too-short-secret'})).toThrow(
+      /at least 32 bytes/,
+    );
+  });
+
+  it('accepts a secret of at least 32 bytes', () => {
+    expect(loadConfig({JWT_SECRET}).jwtSecret).toBe(JWT_SECRET);
+  });
+});
+
 describe('loadConfig trust proxy', () => {
   it('is disabled by default and for the false/empty values', () => {
     expect(loadConfig({JWT_SECRET}).trustProxy).toBe(false);
