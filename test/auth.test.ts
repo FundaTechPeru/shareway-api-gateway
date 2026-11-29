@@ -56,6 +56,10 @@ describe('authentication', () => {
       'a token without subject',
       token({role: 'PASSENGER'}, {subject: undefined}),
     ],
+    [
+      'a token without expiry',
+      token({role: 'PASSENGER'}, {expiresIn: undefined}),
+    ],
     ['something that is not a token', 'not-a-token'],
   ])('rejects %s', async (_case, value) => {
     const response = await request(app)
