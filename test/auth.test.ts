@@ -82,15 +82,18 @@ describe('authentication', () => {
     expect(response.body.authorization).toBe(authorization);
   });
 
-  it.each(['/api/v1/auth/login', '/api/v1/auth/register'])(
-    'lets %s through without token',
-    async path => {
-      const response = await request(app).post(path).send({});
+  it.each([
+    '/api/v1/auth/login',
+    '/api/v1/auth/register',
+    '/api/v1/auth/email/verify',
+    '/api/v1/auth/2fa/verify',
+    '/api/v1/auth/challenges/resend',
+  ])('lets %s through without token', async path => {
+    const response = await request(app).post(path).send({});
 
-      expect(response.status).toBe(200);
-      expect(response.body.url).toBe(path);
-    },
-  );
+    expect(response.status).toBe(200);
+    expect(response.body.url).toBe(path);
+  });
 
   it('asks for a token on the rest of driver management', async () => {
     const response = await request(app).get('/api/v1/users/me');
