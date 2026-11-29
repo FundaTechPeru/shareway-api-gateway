@@ -7,6 +7,7 @@ import {healthRouter} from './health.js';
 import {sendError} from './http-errors.js';
 import {createLogger, logRequests, type Logger} from './logger.js';
 import {authenticate} from './middleware/auth.js';
+import {applyCors} from './middleware/cors.js';
 import {guardPaths} from './middleware/path-guard.js';
 import {limitRequestsPerClient} from './middleware/rate-limit.js';
 import {assignRequestId} from './middleware/request-id.js';
@@ -30,6 +31,9 @@ export function createApp(
   );
   app.use(assignRequestId());
   app.use(logRequests(logger));
+  // CORS runs before auth and the rate limit so a preflight is answered without a token and
+  // without spending the caller's quota; it is the single place the browser's origin is checked.
+  app.use(applyCors(config.corsAllowedOrigins));
   app.use(healthRouter(config.routes, circuits));
   app.use(guardPaths());
   app.use(authenticate(config.jwtSecret));

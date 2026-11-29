@@ -19,6 +19,21 @@ describe('loadConfig jwt secret', () => {
   });
 });
 
+describe('loadConfig cors origins', () => {
+  it('has no allowed origins by default', () => {
+    expect(loadConfig({JWT_SECRET}).corsAllowedOrigins).toEqual([]);
+  });
+
+  it('splits a comma-separated list and trims the entries', () => {
+    expect(
+      loadConfig({
+        JWT_SECRET,
+        CORS_ALLOWED_ORIGINS: 'https://a.test, https://b.test ,',
+      }).corsAllowedOrigins,
+    ).toEqual(['https://a.test', 'https://b.test']);
+  });
+});
+
 describe('loadConfig trust proxy', () => {
   it('is disabled by default and for the false/empty values', () => {
     expect(loadConfig({JWT_SECRET}).trustProxy).toBe(false);
