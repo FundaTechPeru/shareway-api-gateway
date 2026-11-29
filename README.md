@@ -30,9 +30,11 @@ only goes to its own `UPSTREAM_*` variable and answers 503 while it is not set.
 Its OpenAPI document is always read from `/v3/api-docs` on the service itself (`/openapi/v1.json`
 for Trip Execution).
 
-- **Public paths** (no token): `/api/v1/auth/login`, `/api/v1/auth/register`, `/health`, `/docs`,
-  `/v3/api-docs/**` and `/swagger-ui/**` (redirected to `/docs`). A CORS preflight is answered by
-  the gateway itself without a token (see **CORS** below).
+- **Public paths** (no token): the public auth flows — `/api/v1/auth/login`,
+  `/api/v1/auth/register`, `/api/v1/auth/email/verify`, `/api/v1/auth/2fa/verify` and
+  `/api/v1/auth/challenges/resend` — plus `/health`, `/docs`, `/v3/api-docs/**` and
+  `/swagger-ui/**` (redirected to `/docs`). A CORS preflight is answered by the gateway itself
+  without a token (see **CORS** below).
 - **Hidden paths**: `/api/v1/internal/**` (service-to-service, internal API key) and `/dev/**`
   (dev profile) answer 404. Paths with dot segments, double slashes or encoded separators
   answer 400.

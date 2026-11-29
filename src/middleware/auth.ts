@@ -21,13 +21,18 @@ declare global {
 const PUBLIC_PATHS = new Set([
   '/api/v1/auth/login',
   '/api/v1/auth/register',
+  // Pre-session flows of Driver Management: the caller has no token yet. The service keeps all of
+  // /api/v1/auth/** public, so these must pass the gateway without one too.
+  '/api/v1/auth/email/verify',
+  '/api/v1/auth/2fa/verify',
+  '/api/v1/auth/challenges/resend',
   '/health',
   '/docs',
   '/swagger-ui.html',
 ]);
 const PUBLIC_PREFIXES = ['/docs/', '/v3/api-docs', '/swagger-ui/'];
 
-/** Paths that answer without a token: login, registration, health and documentation. */
+/** Paths that answer without a token: the public auth flows, health and documentation. */
 export function isPublicPath(path: string): boolean {
   return (
     PUBLIC_PATHS.has(path) ||
