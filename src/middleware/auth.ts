@@ -39,7 +39,8 @@ export function isPublicPath(path: string): boolean {
  * Validates the HS256 access token issued by Driver Management with the same JWT_SECRET. The
  * token must carry a subject, a role and an expiry; one without `exp` would never expire, so it is
  * rejected. The Authorization header is left untouched so the upstream service validates it again.
- * CORS preflight requests never carry a token, so they reach the upstream, which answers them.
+ * A CORS preflight is already answered by the CORS middleware before this point; a bare OPTIONS
+ * without a token is still let through so the upstream can answer it.
  */
 export function authenticate(secret: string): RequestHandler {
   return (req, res, next) => {

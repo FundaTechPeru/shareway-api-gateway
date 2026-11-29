@@ -7,6 +7,8 @@ export interface GatewayConfig {
   /** URL where clients reach the gateway; the API documents point "Try it out" to it. */
   publicUrl: string;
   jwtSecret: string;
+  /** Browser origins allowed to call the gateway (CORS). Empty means no cross-origin browser. */
+  corsAllowedOrigins: string[];
   /** Base URL of the monolith. No route reads it anymore now that all of them are standalone. */
   monolithUrl: string;
   /** Route table with the upstream that serves each service right now. */
@@ -30,6 +32,7 @@ export function loadConfig(
     port,
     publicUrl: env.PUBLIC_URL ?? `http://localhost:${port}`,
     jwtSecret: requireStrongSecret(env, 'JWT_SECRET'),
+    corsAllowedOrigins: parseOrigins(env.CORS_ALLOWED_ORIGINS),
     monolithUrl,
     routes: resolveRoutes(env, monolithUrl),
     trustProxy: parseTrustProxy(env.TRUST_PROXY),
@@ -68,6 +71,17 @@ function requireStrongSecret(env: NodeJS.ProcessEnv, name: string): string {
     );
   }
   return value;
+}
+
+/** Reads a comma-separated list of allowed origins, trimming blanks and dropping empty entries. */
+function parseOrigins(value: string | undefined): string[] {
+  if (!value) {
+    return [];
+  }
+  return value
+    .split(',')
+    .map(origin => origin.trim())
+    .filter(origin => origin.length > 0);
 }
 
 function parseTrustProxy(value: string | undefined): boolean | number | string {

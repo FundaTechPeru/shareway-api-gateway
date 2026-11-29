@@ -98,13 +98,15 @@ describe('authentication', () => {
     expect(response.status).toBe(401);
   });
 
-  it('lets CORS preflight requests reach the upstream', async () => {
+  it('answers a CORS preflight without demanding a token', async () => {
     const response = await request(app)
       .options('/api/v1/bookings')
       .set('Origin', 'http://localhost:4200')
       .set('Access-Control-Request-Method', 'POST');
 
-    expect(response.status).toBe(200);
-    expect(response.body.method).toBe('OPTIONS');
+    // The gateway answers the preflight itself; no origin is configured here, so it is a plain 204
+    // without allow-origin, and it is never challenged for a token.
+    expect(response.status).toBe(204);
+    expect(response.body).toEqual({});
   });
 });

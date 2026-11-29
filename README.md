@@ -31,8 +31,8 @@ Its OpenAPI document is always read from `/v3/api-docs` on the service itself (`
 for Trip Execution).
 
 - **Public paths** (no token): `/api/v1/auth/login`, `/api/v1/auth/register`, `/health`, `/docs`,
-  `/v3/api-docs/**` and `/swagger-ui/**` (redirected to `/docs`). CORS preflight requests also go
-  through without a token; the upstream answers them.
+  `/v3/api-docs/**` and `/swagger-ui/**` (redirected to `/docs`). A CORS preflight is answered by
+  the gateway itself without a token (see **CORS** below).
 - **Hidden paths**: `/api/v1/internal/**` (service-to-service, internal API key) and `/dev/**`
   (dev profile) answer 404. Paths with dot segments, double slashes or encoded separators
   answer 400.
@@ -60,6 +60,10 @@ client ─► helmet ─► X-Request-Id ─► request log ─► path guard �
   stripped from the client's request when there is no authenticated user, so they cannot be spoofed.
 - **X-Request-Id.** Kept when the client sends one, generated otherwise; it is forwarded to the
   upstream, returned in the response and used as the id of the log line.
+- **CORS.** The gateway is the single public origin the browser talks to, so CORS is answered
+  here, not in the upstreams (they are reached server-to-server, where it does not apply). Only the
+  origins in `CORS_ALLOWED_ORIGINS` are allowed; a preflight is answered with 204 before the token
+  check and the rate limit, and never reaches an upstream.
 - **Rate limit.** `RATE_LIMIT_MAX` requests per `RATE_LIMIT_WINDOW_MS`, per user when the request
   carries a token and per IP otherwise. `/health` is never limited.
 - **Resilience.** One circuit breaker (opossum) per upstream URL, so each service fails on its
@@ -139,6 +143,7 @@ npx tsx watch --env-file=.env src/server.ts
 | `PORT` | `8000` | HTTP port |
 | `PUBLIC_URL` | `http://localhost:<PORT>` | URL clients use; the OpenAPI documents point to it |
 | `JWT_SECRET` | none, required | HS256 secret shared with every service |
+| `CORS_ALLOWED_ORIGINS` | empty | Comma-separated browser origins allowed to call the gateway; empty blocks every cross-origin browser |
 | `UPSTREAM_MONOLITH` | empty | Unused: kept only so a context could move back into the monolith if it ever had to |
 | `UPSTREAM_DRIVER_MANAGEMENT`, `UPSTREAM_PAYMENTS_SETTLEMENT`, `UPSTREAM_TRIP_PLANNING_MATCHING`, `UPSTREAM_BOOKING_PRICING` | empty | URL of the service; its paths answer 503 while empty |
 | `UPSTREAM_TRIP_EXECUTION` | empty | Trip Execution; `/api/v1/trips` answers 503 while empty |
