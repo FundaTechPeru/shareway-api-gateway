@@ -37,8 +37,9 @@ export function isPublicPath(path: string): boolean {
 
 /**
  * Validates the HS256 access token issued by Driver Management with the same JWT_SECRET. The
- * Authorization header is left untouched so the upstream service validates it again. CORS
- * preflight requests never carry a token, so they reach the upstream, which answers them.
+ * token must carry a subject, a role and an expiry; one without `exp` would never expire, so it is
+ * rejected. The Authorization header is left untouched so the upstream service validates it again.
+ * CORS preflight requests never carry a token, so they reach the upstream, which answers them.
  */
 export function authenticate(secret: string): RequestHandler {
   return (req, res, next) => {
@@ -63,9 +64,10 @@ export function authenticate(secret: string): RequestHandler {
       if (
         typeof claims === 'string' ||
         !claims.sub ||
-        typeof claims.role !== 'string'
+        typeof claims.role !== 'string' ||
+        typeof claims.exp !== 'number'
       ) {
-        throw new Error('The token misses the subject or the role');
+        throw new Error('The token misses the subject, the role or the expiry');
       }
       res.locals.user = {
         id: claims.sub,

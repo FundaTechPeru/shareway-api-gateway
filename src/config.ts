@@ -29,7 +29,7 @@ export function loadConfig(
   return {
     port,
     publicUrl: env.PUBLIC_URL ?? `http://localhost:${port}`,
-    jwtSecret: required(env, 'JWT_SECRET'),
+    jwtSecret: requireStrongSecret(env, 'JWT_SECRET'),
     monolithUrl,
     routes: resolveRoutes(env, monolithUrl),
     trustProxy: parseTrustProxy(env.TRUST_PROXY),
@@ -53,6 +53,19 @@ function required(env: NodeJS.ProcessEnv, name: string): string {
   const value = env[name];
   if (!value) {
     throw new Error(`Missing required environment variable ${name}`);
+  }
+  return value;
+}
+
+/** Minimum length of the HS256 secret, so a short, guessable key cannot be used. */
+const MIN_JWT_SECRET_BYTES = 32;
+
+function requireStrongSecret(env: NodeJS.ProcessEnv, name: string): string {
+  const value = required(env, name);
+  if (Buffer.byteLength(value, 'utf8') < MIN_JWT_SECRET_BYTES) {
+    throw new Error(
+      `Environment variable ${name} must be at least ${MIN_JWT_SECRET_BYTES} bytes long`,
+    );
   }
   return value;
 }
