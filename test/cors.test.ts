@@ -47,6 +47,20 @@ describe('CORS', () => {
     expect(upstream.received).toHaveLength(0);
   });
 
+  it('allows the booking Idempotency-Key header on a preflight', async () => {
+    const response = await request(app)
+      .options('/api/v1/bookings')
+      .set('Origin', WEB_ORIGIN)
+      .set('Access-Control-Request-Method', 'POST')
+      .set('Access-Control-Request-Headers', 'idempotency-key');
+
+    expect(response.status).toBe(204);
+    // Without this the browser blocks the booking POST before it is ever sent.
+    expect(response.headers['access-control-allow-headers']).toContain(
+      'Idempotency-Key',
+    );
+  });
+
   it('echoes the allow-origin header on an actual proxied response', async () => {
     const response = await request(app)
       .get('/api/v1/bookings')
@@ -56,6 +70,10 @@ describe('CORS', () => {
     expect(response.status).toBe(200);
     expect(response.headers['access-control-allow-origin']).toBe(DEV_ORIGIN);
     expect(response.headers.vary).toContain('Origin');
+    // So the browser can read the cooldown header the services and the gateway send.
+    expect(response.headers['access-control-expose-headers']).toContain(
+      'Retry-After',
+    );
     expect(upstream.received).toHaveLength(1);
   });
 

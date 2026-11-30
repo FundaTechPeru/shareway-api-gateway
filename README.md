@@ -65,7 +65,9 @@ client ─► helmet ─► X-Request-Id ─► request log ─► path guard �
 - **CORS.** The gateway is the single public origin the browser talks to, so CORS is answered
   here, not in the upstreams (they are reached server-to-server, where it does not apply). Only the
   origins in `CORS_ALLOWED_ORIGINS` are allowed; a preflight is answered with 204 before the token
-  check and the rate limit, and never reaches an upstream.
+  check and the rate limit, and never reaches an upstream. The browser may send `Authorization`,
+  `Content-Type` and `Idempotency-Key` (the booking key), and may read the `Retry-After` response
+  header (the verification resend and an open circuit report their cooldown there).
 - **Rate limit.** `RATE_LIMIT_MAX` requests per `RATE_LIMIT_WINDOW_MS`, per user when the request
   carries a token and per IP otherwise. `/health` is never limited.
 - **Resilience.** One circuit breaker (opossum) per upstream URL, so each service fails on its
