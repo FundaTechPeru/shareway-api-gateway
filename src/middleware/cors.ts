@@ -2,8 +2,18 @@ import type {RequestHandler} from 'express';
 
 /** Methods the browser clients may use; the gateway fronts every service, so it is the union. */
 const ALLOWED_METHODS = 'GET, POST, PUT, PATCH, DELETE, OPTIONS';
-/** Request headers the browser may send: the bearer token and the JSON content type. */
-const ALLOWED_HEADERS = 'Authorization, Content-Type';
+/**
+ * Request headers the browser may send: the bearer token, the JSON content type and the booking
+ * idempotency key. `Idempotency-Key` makes a booking request non-simple, so the browser preflights
+ * it; without it in this list the preflight fails and the booking screen only sees "Failed to fetch".
+ */
+const ALLOWED_HEADERS = 'Authorization, Content-Type, Idempotency-Key';
+/**
+ * Response headers the browser may read on an actual (non-preflight) response. `Retry-After` carries
+ * the cooldown the verification resend (429) and an open circuit (503) report, so the client can
+ * tell the user how long to wait; it is hidden from cross-origin JavaScript unless exposed here.
+ */
+const EXPOSED_HEADERS = 'Retry-After';
 /** How long the browser may cache a preflight answer, in seconds. */
 const MAX_AGE_SECONDS = '3600';
 
@@ -31,6 +41,7 @@ export function applyCors(allowedOrigins: readonly string[]): RequestHandler {
       res.vary('Origin');
       if (originAllowed) {
         res.setHeader('Access-Control-Allow-Origin', origin);
+        res.setHeader('Access-Control-Expose-Headers', EXPOSED_HEADERS);
       }
     }
 
