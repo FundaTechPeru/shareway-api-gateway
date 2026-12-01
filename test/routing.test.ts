@@ -132,6 +132,12 @@ describe('routing', () => {
     ['POST', '/api/v1/auth/login'],
     ['GET', '/api/v1/users'],
     ['GET', '/api/v1/users/me'],
+    // The "my account" screen talks to these three endpoints through the gateway: editing the
+    // profile, changing the password and requesting the account deletion. They need a token (the
+    // account owner's own), the path is forwarded as is and no method rewriting is done.
+    ['PATCH', '/api/v1/users/me'],
+    ['PUT', '/api/v1/users/me/password'],
+    ['POST', '/api/v1/users/me/deletion'],
     ['GET', '/api/v1/drivers/9b2f/public-profile'],
     ['GET', '/api/v1/drivers/9b2f/vehicle'],
     ['POST', '/api/v1/drivers/me/vehicles'],
@@ -144,7 +150,7 @@ describe('routing', () => {
       const app = testApp({UPSTREAM_DRIVER_MANAGEMENT: driverManagement.url});
 
       const response = await request(app)
-        [method.toLowerCase() as 'get' | 'post' | 'patch'](path)
+        [method.toLowerCase() as 'get' | 'post' | 'put' | 'patch'](path)
         .set('Authorization', bearer(token({role: 'ADMIN'})));
       await driverManagement.close();
 
